@@ -1,69 +1,140 @@
-Kategorien
-Alle
-Technik
-Mode
-Sport
-Wohnen
-Unsere Produkte
-🎧
-Wireless Kopfhörer
-Technik
 
-29,99 €
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SHOPVERSE | Dein Online-Shop</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f6fb;color:#172033}
+header{background:#111827;color:white;padding:20px 6%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.logo{font-size:27px;font-weight:bold;color:#60a5fa}
+header a{color:white;text-decoration:none}
+.hero{text-align:center;background:linear-gradient(120deg,#111827,#2855a5);color:white;padding:65px 15px}
+.hero h1{font-size:38px;margin:0 0 15px}
+.hero p{font-size:17px}
+.search{display:block;width:90%;max-width:550px;margin:25px auto;padding:15px;border:1px solid #ddd;border-radius:10px;font-size:16px}
+h2{text-align:center;margin:35px 0 20px}
+.categories{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding:10px}
+button{border:0;border-radius:8px;padding:12px 18px;background:#2563eb;color:white;font-weight:bold;cursor:pointer}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px;padding:20px 6%}
+.product{background:white;border-radius:13px;padding:20px;text-align:center;box-shadow:0 3px 14px #0001}
+.emoji{font-size:55px;background:#edf2ff;padding:22px;border-radius:10px}
+.price{font-size:22px;font-weight:bold;color:#2563eb}
+.cart{background:white;margin:25px 6%;padding:22px;border-radius:12px}
+.cart p{border-bottom:1px solid #eee;padding:8px 0}
+footer{background:#111827;color:white;text-align:center;padding:30px;margin-top:35px}
+</style>
+</head>
+<body>
 
-Mehr erfahren
-⌚
-Smartwatch
-Technik
+<header>
+<div class="logo">SHOPVERSE</div>
+<a href="#warenkorb">🛒 Warenkorb (<span id="count">0</span>)</a>
+</header>
 
-39,99 €
+<section class="hero">
+<h1>Entdecke SHOPVERSE</h1>
+<p>Deine Shopping-Welt. Alles an einem Ort.</p>
+<button onclick="document.getElementById('produkte').scrollIntoView()">Jetzt entdecken</button>
+</section>
 
-Mehr erfahren
-👟
-Sneaker
-Mode
+<input class="search" id="search" placeholder="🔎 Produkte suchen..." oninput="filterProducts()">
 
-49,99 €
+<h2>Kategorien</h2>
+<div class="categories">
+<button onclick="setCategory('Alle')">Alle</button>
+<button onclick="setCategory('Technik')">Technik</button>
+<button onclick="setCategory('Mode')">Mode</button>
+<button onclick="setCategory('Sport')">Sport</button>
+<button onclick="setCategory('Wohnen')">Wohnen</button>
+</div>
 
-Mehr erfahren
-👕
-Hoodie
-Mode
+<h2 id="produkte">Unsere Produkte</h2>
+<div class="products" id="productList"></div>
 
-34,99 €
+<section class="cart" id="warenkorb">
+<h2>🛒 Dein Warenkorb</h2>
+<div id="cartItems">Dein Warenkorb ist leer.</div>
+<h3>Gesamt: <span id="total">0,00 €</span></h3>
+<button onclick="checkout()">Weiter</button>
+<p id="message"></p>
+</section>
 
-Mehr erfahren
-🎒
-Sporttasche
-Sport
+<footer>
+<h2>SHOPVERSE</h2>
+<p>Deine Shopping-Welt an einem Ort.</p>
+<p>Kontakt: kontakt@shopverse.example</p>
+<p>© 2026 SHOPVERSE</p>
+</footer>
 
-24,99 €
+<script>
+const products=[
+{name:"Wireless Kopfhörer",category:"Technik",price:29.99,emoji:"🎧"},
+{name:"Smartwatch",category:"Technik",price:39.99,emoji:"⌚"},
+{name:"Sneaker",category:"Mode",price:49.99,emoji:"👟"},
+{name:"Hoodie",category:"Mode",price:34.99,emoji:"👕"},
+{name:"Sporttasche",category:"Sport",price:24.99,emoji:"🎒"},
+{name:"Fitnessmatte",category:"Sport",price:19.99,emoji:"🏋️"},
+{name:"Schreibtischlampe",category:"Wohnen",price:22.99,emoji:"💡"},
+{name:"Dekokissen",category:"Wohnen",price:14.99,emoji:"🛋️"}
+];
 
-Mehr erfahren
-🏋️
-Fitnessmatte
-Sport
+let category="Alle";
+let cart=[];
 
-19,99 €
+function money(n){return n.toFixed(2).replace(".",",")+" €"}
 
-Mehr erfahren
-💡
-Schreibtischlampe
-Wohnen
+function render(list){
+document.getElementById("productList").innerHTML=list.map(p=>`
+<div class="product">
+<div class="emoji">${p.emoji}</div>
+<h3>${p.name}</h3>
+<p>${p.category}</p>
+<p class="price">${money(p.price)}</p>
+<button onclick="addToCart('${p.name}')">In den Warenkorb</button>
+</div>`).join("");
+}
 
-22,99 €
+function addToCart(name){
+let item=cart.find(p=>p.name===name);
+if(item)item.quantity++;
+else cart.push({...products.find(p=>p.name===name),quantity:1});
+updateCart();
+}
 
-Mehr erfahren
-🛋️
-Dekokissen
-Wohnen
+function removeItem(name){
+cart=cart.filter(p=>p.name!==name);
+updateCart();
+}
 
-14,99 €
+function updateCart(){
+let count=cart.reduce((s,p)=>s+p.quantity,0);
+let total=cart.reduce((s,p)=>s+p.price*p.quantity,0);
+document.getElementById("count").textContent=count;
+document.getElementById("total").textContent=money(total);
+document.getElementById("cartItems").innerHTML=cart.length?
+cart.map(p=>`<p>${p.emoji} ${p.name} × ${p.quantity} – ${money(p.price*p.quantity)} <button onclick="removeItem('${p.name}')">Entfernen</button></p>`).join(""):"Dein Warenkorb ist leer.";
+}
 
-Mehr erfahren
-SHOPVERSE
-Deine Shopping-Welt an einem Ort.
+function setCategory(c){
+category=c;
+filterProducts();
+}
 
-Kontakt: kontakt@shopverse.example
+function filterProducts(){
+let q=document.getElementById("search").value.toLowerCase();
+render(products.filter(p=>(category==="Alle"||p.category===category)&&p.name.toLowerCase().includes(q)));
+}
 
-© 2026 SHOPVERSE
+function checkout(){
+document.getElementById("message").textContent=cart.length?
+"Demo-Shop: Noch keine echten Bestellungen oder Zahlungen möglich.":"Dein Warenkorb ist leer.";
+}
+
+render(products);
+updateCart();
+</script>
+</body>
+</html>
